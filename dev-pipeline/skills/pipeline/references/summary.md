@@ -36,7 +36,7 @@ reason (stage skipped, gate skipped), never a guess.
 
 Whenever the project has `scripts/build-images.sh`, include the «Релиз» row. The kit is optional and the user's
 decision is required for every version, including a small iteration. For a completed build, record the folder, image
-tags and tar size from the stage report. For an explicit decline, record «не собирался — не нужен». If the decision
+tags and tar size from the stage report. If first administrators were supplied, record only their count and source. For an explicit decline, record «не собирался — не нужен». If the decision
 is missing, ask per `deploy-topology` → A repeat release. Keep the row when resuming on another machine, since
 `release/` is outside Git.
 

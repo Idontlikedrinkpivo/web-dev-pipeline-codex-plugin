@@ -10,14 +10,21 @@ accepted_on and expires (ISO dates). Never accepts a secret. No registry push or
 """
 from __future__ import annotations
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
+import re
 import importlib.util
 import json
 from pathlib import Path
 import subprocess
 import sys
 
-VALIDATOR = Path(__file__).resolve().parents[2] / 'security-audit/scripts/trivy_reports.py'
+HERE = Path(__file__).resolve().parent
+VALIDATOR = HERE / 'trivy_reports.py'
+if not VALIDATOR.is_file():
+    VALIDATOR = HERE.parents[1] / 'security-audit/scripts/trivy_reports.py'
+summary_spec = importlib.util.spec_from_file_location('scan_summary', HERE / 'scan_summary.py')
+summary = importlib.util.module_from_spec(summary_spec)
+summary_spec.loader.exec_module(summary)
 spec = importlib.util.spec_from_file_location('trivy_evidence', VALIDATOR)
 evidence = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evidence)
@@ -50,7 +57,7 @@ def gate(manifest_path: Path, risks_path: Path | None = None) -> int:
                 high += finding['Severity'] == 'HIGH'
                 key = (record.get('digest'), finding['VulnerabilityID'], finding.get('PkgName'), result['Target'])
                 critical += finding['Severity'] == 'CRITICAL' and key not in allowed
-    print(f'HIGH {high}; unaccepted CRITICAL {critical}; secrets {secrets}')
+    print(f'HIGH {high}, непринятых CRITICAL {critical}, секретов {secrets}')
     return 2 if critical or secrets else 0
 
 
@@ -60,18 +67,32 @@ def scan(images: list[str], out: Path, scanner: str) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError('scan directory must be empty: do not reuse stale reports')
+    manifest = out / 'trivy-manifest.json'
     records = []
-    scanner_version = subprocess.run(['docker', 'run', '--rm', scanner, '--version'], capture_output=True, text=True, check=True).stdout
-    for i, image in enumerate(images):
+    names = []
+    for image in images:
+        base = image.rsplit('/', 1)[-1].split('@')[0].split(':')[0]
+        role = re.search(r'(?:^|[-_.])(backend|frontend)$', base)
+        component = role[1] if role else base
+        filename = f'trivy-{component}.json'
+        if not re.fullmatch(r'[a-z0-9][a-z0-9._-]*', component) or filename in names or component == 'manifest':
+            raise ValueError('image component names must be distinct')
+        names.append(filename)
+    data = {'expected': images, 'records': records, 'scanners': ['vuln', 'secret'],
+            'severities': 'ALL', 'scan_date': datetime.now(timezone.utc).date().isoformat()}
+    def save():
+        manifest.write_text(json.dumps(data, indent=2))
+        summary.write(out, data, out.parent.name)
+    save()
+    for image, filename in zip(images, names):
         info = json.loads(subprocess.run(['docker', 'image', 'inspect', image], capture_output=True,
                                         text=True, check=True).stdout)[0]
         command = ['docker', 'run', '--rm', '-v', '/var/run/docker.sock:/var/run/docker.sock',
                    '-v', 'pipeline-trivy-cache:/root/.cache/trivy', scanner,
                    'image', '--image-src', 'docker', '--scanners', 'vuln,secret',
                    '--image-config-scanners', 'secret', '--severity', 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL',
-                   '--exit-code', '0', '--format', 'json', '--timeout', '5m', image]
+                   '--list-all-pkgs', '--exit-code', '0', '--format', 'json', '--timeout', '5m', image]
         result = subprocess.run(command, capture_output=True, text=True, timeout=360)
-        filename = f'trivy-{i+1}.json'
         # Trivy redacts secret matches itself; additionally discard excerpts in release reports.
         payload = result.stdout
         try:
@@ -91,9 +112,15 @@ def scan(images: list[str], out: Path, scanner: str) -> Path:
         records.append({'image': image, 'digest': info['Id'], 'report': filename,
                         'exit_code': result.returncode, 'command': command})
         # Preserve partial progress, including a failed scan; never call it clean.
-        manifest = out / 'trivy-manifest.json'
-        manifest.write_text(json.dumps({'expected': images, 'records': records, 'scanners': ['vuln', 'secret'],
-                                        'severities': 'ALL', 'scanner_version': scanner_version}, indent=2))
+        save()
+    version = subprocess.run(['docker', 'run', '--rm', '-v', 'pipeline-trivy-cache:/root/.cache/trivy',
+                              scanner, 'version', '--format', 'json'], capture_output=True, text=True, check=True)
+    info = json.loads(version.stdout)
+    data['scanner_version'] = data['trivy_version'] = info['Version']
+    timestamp = info.get('VulnerabilityDB', {}).get('UpdatedAt')
+    if timestamp:
+        data['db_date'] = datetime.fromisoformat(re.sub(r'(\.\d{6})\d+', r'\1', timestamp.replace('Z', '+00:00'))).astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    save()
     return manifest
 
 
@@ -112,7 +139,7 @@ def main() -> int:
             manifest = scan(args.images, args.out, args.trivy_image)
         return gate(manifest, args.risks)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        print(f'FAILED: {type(error).__name__}: scan/evidence unavailable or invalid', file=sys.stderr)
+        print(f'Сканирование не завершено ({type(error).__name__}). Проверьте отчёты и манифест.', file=sys.stderr)
         return 1
 
 

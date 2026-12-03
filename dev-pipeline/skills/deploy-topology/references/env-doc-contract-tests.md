@@ -44,6 +44,11 @@ class EnvironmentContract(unittest.TestCase):
     def test_layout(self):
         kit = parse_example((ROOT / OUTPUTS[0]).read_text())
         self.assertTrue(kit)
+        text = (ROOT / OUTPUTS[0]).read_text()
+        if "BACKEND_SERVICE=" in text:
+            for key in ("BACKEND_SERVICE", "BACKEND_PROTOCOL", "SECURE_MODE"):
+                self.assertRegex(text, rf"(?m)^# \[required\] [А-ЯЁA-Z].*\n{key}=")
+            self.assertRegex(text, r"(?m)^# .*\.svc\.cluster\.local:.*\nBACKEND_SERVICE=")
         local = parse_example((ROOT / OUTPUTS[2]).read_text())
         self.assertEqual({n: set(keys) for n, keys in local.items()}, INPUTS)
         for keys in local.values():

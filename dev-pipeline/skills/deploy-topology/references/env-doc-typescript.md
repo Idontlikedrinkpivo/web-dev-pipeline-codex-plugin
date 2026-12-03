@@ -23,6 +23,12 @@ export const schema: Record<string, Entry> = {
     secret: true, purpose: "Токен внешнего сервиса", prod: "" },
 };
 
+export const frontend: Record<string, Omit<Entry, "parse">> = {
+  BACKEND_SERVICE: { block: "Frontend", required: true, secret: false,
+    purpose: "Адрес API в Kubernetes <сервис>.<namespace>.svc.cluster.local:<порт>", prod: "<адрес>:<порт>" },
+  BACKEND_PROTOCOL: { block: "Frontend", required: true, secret: false, purpose: "Протокол соединения с API", prod: "http" },
+  SECURE_MODE: { block: "Frontend", required: true, secret: false, purpose: "Режим входящего соединения", prod: "plain" },
+};
 export const composeInputs = {
   DEV_BIND: { purpose: "Интерфейс сайта на этой машине", secret: false },
 };
@@ -31,7 +37,7 @@ export const localInputs: Record<string, Record<string, string>> = {
   ".env.dev.local": { API_TOKEN: "", DEV_BIND: "127.0.0.1" },
 };
 
-export const required = (e: Entry) => e.required && e.default === undefined;
+export const required = (e: Pick<Entry, "required" | "default">) => e.required && e.default === undefined;
 export function loadConfig(env: NodeJS.ProcessEnv) {
   return Object.fromEntries(Object.entries(schema).map(([name, e]) => {
     const value = env[name] || e.default;
@@ -53,20 +59,22 @@ Include scripts/**/*.ts in typecheck, ESLint and knip. This sample assumes backe
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { composeInputs, localInputs, required, schema } from "../src/shared/providers/env-schema.js";
+import { composeInputs, frontend, localInputs, required, schema } from "../src/shared/providers/env-schema.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const doc = "documentation/deploy/deploy.md";
 const read = (file: string) => existsSync(resolve(root, file)) ? readFileSync(resolve(root, file), "utf8") : undefined;
 type Meta = { purpose: string; secret: boolean };
-const inputs: Record<string, Meta> = { ...schema, ...composeInputs };
-const entries = Object.entries(schema);
+const inputs: Record<string, Meta> = { ...schema, ...frontend, ...composeInputs };
+const production = { ...schema, ...frontend };
+const entries = Object.entries(production);
+const sentence = (text: string) => text.charAt(0).toLocaleUpperCase("ru") + text.slice(1);
 const blocks = [...new Set(entries.map(([, e]) => e.block))];
 function pair(name: string, value: string) {
   const e = inputs[name];
   if (!e || !e.purpose.trim() || /[\r\n]/.test(e.purpose + value)) throw new Error(name);
   if (e.secret && value && !/^<[^<>]+>$/.test(value)) throw new Error(`secret example: ${name}`);
-  const flags = [schema[name] && required(schema[name]) && "[required]", e.secret && "[secret]", e.purpose];
+  const flags = [production[name] && required(production[name]) && "[required]", e.secret && "[secret]", sentence(e.purpose)];
   return `# ${flags.filter(Boolean).join(" ")}\n${name}=${value}`;
 }
 const section = (label: string, pairs: string[]) => [`# ===== ${label} =====`, ...pairs].join("\n\n");
@@ -77,7 +85,7 @@ const cell = (s: string) => s.replaceAll("|", "\\|");
 const tables = blocks.map(b => [
   `### ${b}`, "", "| Переменная | Обязательна | Секрет | Пример | Для чего |", "|---|---|---|---|---|",
   ...entries.filter(([, e]) => e.block === b).map(([n,e]) =>
-    `| ${n} | ${required(e) ? "да" : "нет"} | ${e.secret ? "да" : "нет"} | ${cell(e.prod)} | ${cell(e.purpose)} |`),
+    `| ${n} | ${required(e) ? "да" : "нет"} | ${e.secret ? "да" : "нет"} | ${cell(e.prod)} | ${cell(sentence(e.purpose))} |`),
 ].join("\n")).join("\n\n");
 const start = "<!-- env-doc:start -->", end = "<!-- env-doc:end -->";
 const source = read(doc) ?? "";
@@ -105,7 +113,7 @@ for (const [file, rendered] of Object.entries(outputs)) {
 
 ```ts
 import { expect, it } from "vitest";
-import { composeInputs, loadConfig, localInputs, required, schema } from "../../src/shared/providers/env-schema.js";
+import { composeInputs, frontend, loadConfig, localInputs, required, schema } from "../../src/shared/providers/env-schema.js";
 
 it("parses defaults and ignores legacy stand keys", () => {
   expect(loadConfig({ APP_ENV: "dev", PORT: "", LEGACY_FLAG: "1" }).PORT).toBe(8000);
@@ -115,7 +123,8 @@ it("parses defaults and ignores legacy stand keys", () => {
     expect(e.purpose).toMatch(/^[^\r\n]+$/);
     if (e.default !== undefined) expect(e.parse.safeParse(e.default).success).toBe(true);
   }
-  const names = [...Object.keys(schema), ...Object.keys(composeInputs)];
+  const names = [...Object.keys(schema), ...Object.keys(frontend), ...Object.keys(composeInputs)];
+  expect(required(frontend.BACKEND_SERVICE)).toBe(true);
   expect(new Set(names).size).toBe(names.length);
   for (const keys of Object.values(localInputs))
     for (const n of Object.keys(keys)) expect(names).toContain(n);

@@ -187,7 +187,7 @@ def main() -> None:
         return
     if cmd == "check":
         cid = sys.argv[3]
-        c = next((c for c in json.loads(CHANGES.read_text(encoding="utf-8")) if c["id"] == cid), None)
+        c = next((c for c in json.loads(CHANGES.read_text(encoding="utf-8")) if cid in (c["id"], *c.get("aliases", []))), None)
         if c is None:
             sys.exit(f"no change {cid}")
         behind = holds(root, c["applies"]) and holds(root, c["behind"])

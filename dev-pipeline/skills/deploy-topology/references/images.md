@@ -62,6 +62,7 @@ package manager, no `wget`/`curl`. Scanners find less in it, and some
 platforms accept nothing else; the cost is that nobody can `docker exec …
 sh` into it. The app behaves the same either way.
 
+Default to a shell for the frontend. A shell-less frontend needs the owner's recorded choice; ask when the existing Dockerfile is the only evidence.
 Before asking, look for the answer: the «Образ» row of «Карточка сервиса»
 in `documentation/deploy/deploy.md`, else the base of existing Dockerfiles,
 else the progress file's Step 2 row of an interrupted run. Found — reuse it
@@ -122,7 +123,7 @@ docker buildx imagetools inspect gcr.io/distroless/nodejs<major>-debian<N>:nonro
 
 Repeat these registry checks before **every release**; update the same supported line to its current patched
 base/digest, rebuild, and scan the exact result. Record resolved digests with the build. Never reuse a published
-tag for different bytes: if a second build falls in the same tag minute, wait for the next minute.
+kit version for different bytes. Bump at least PATCH before rebuilding a delivered kit.
 
 No access to the registry here: say so and leave the placeholder for the
 user rather than a remembered tag.
@@ -376,7 +377,7 @@ budget based on maximum upload size × concurrent uploads plus overhead, not jus
 
 | Runtime setting | Meaning |
 |---|---|
-| BACKEND_SERVICE | `backend:<port>` in Compose; **FQDN:port** in Kubernetes. nginx's resolver does not apply search domains |
+| BACKEND_SERVICE | `backend:<port>` in Compose; `<сервис>.<namespace>.svc.cluster.local:<порт>` in Kubernetes. nginx's resolver does not apply search domains |
 | BACKEND_PROTOCOL | `http` or `https`; HTTPS requires mounted `/etc/nginx/ssl/backend-ca.pem`, verifies the chain and hostname, sends SNI |
 | NGINX_LOCAL_RESOLVERS | DNS servers from the container's resolv.conf through the base entrypoint; never a public DNS default |
 | SECURE_MODE | `plain` behind the platform TLS proxy, or `secure` with mounted fullchain.pem and privkey.pem |
@@ -390,7 +391,7 @@ budget based on maximum upload size × concurrent uploads plus overhead, not jus
   by a foreign UID; test under `5000:5000`, read-only root, only `/tmp` writable.
 - `proxy_pass` uses a variable plus resolver with bounded DNS cache; no static `upstream` block. An absent
   backend gives 502, while static content and `:8081/_healthz` still work. Test appearance and address replacement.
-- Only `/api/` reaches backend. Public `/health`, `/health/*`, `/metrics` and `/actuator*` return 404.
+- Proxy /api/ and exactly /health/ready. Other health paths, /metrics and /actuator remain internal.
   The cluster probes the backend's application port. Add no new management port.
 - X-Forwarded-Proto is accepted only from a trusted immediate peer, otherwise nginx's own scheme is used.
   HTTPS verification is never disabled. Mount CA/cert files; do not copy them into the image.
@@ -403,6 +404,12 @@ budget based on maximum upload size × concurrent uploads plus overhead, not jus
 - Fonts, JS and CSS are packaged locally. Public CDN links fail `image_preflight.py contents`.
 
 ## Frontend image — without a shell
+
+Run the image smoke on a disposable network. Supply a dedicated DNS server with `docker run --dns <address>`
+and BACKEND_SERVICE=<service>.<namespace>.svc.cluster.local:<nondefault-port>. Start with no API listening:
+the page and /_healthz work, readiness returns 502. Start the backend on that port. Read its expected API
+response and readiness body through port 8080, then remove it and check readiness again. Read /etc/resolv.conf
+inside the pod when rendering a shell-less upstream.conf; mount the entire rendered file at runtime.
 
 Only by explicit user/platform choice. Keep the build stage above. In the runtime image, copy the static
 assets and `nginx.conf` with `<<CONF_DIR>>=/etc/nginx/conf.d`; do **not** render environment settings at build.
@@ -484,10 +491,13 @@ Images are handed over as one file, never pushed to a registry. Write
    version, in that version's release folder:
    `docker save <project>-frontend:<tag> <project>-backend:<tag> -o release/<APP_VERSION>/<project>-<APP_VERSION>.tar`
    (e.g. `release/1.4.0/room-booking-1.4.0.tar`);
-4. puts every other file the operators get beside it:
+4. copies the project helper from assets/fill-kit-env.sh to scripts/. For an admin-list setting, run
+   `sh scripts/fill-kit-env.sh "release/$APP_VERSION/prod.env.example" . ADMIN_EMAILS` after copying the env file.
+   Pass the actual schema key. Record only its count and source in the stage report. The build
+   puts every other file the operators get beside it:
    - `documentation/deploy/deploy.md` → `DEPLOY.md`, replacing `<версия>`
      with the version and `<тег>` with the image tag;
-   - `deploy/prod.env.example` → `prod.env.example` (byte-for-byte)
+   - `deploy/prod.env.example` → `prod.env.example` (then fill only the bootstrap administrator list)
      (`deploy-doc.md` → The variables file);
    - `documentation/api/openapi.yaml` → `openapi.yaml`, one file: a split
      contract (a `$ref` that points at another file) is bundled, a single
@@ -504,7 +514,7 @@ Images are handed over as one file, never pushed to a registry. Write
    - `documentation/operations/operations.md`, when it exists →
      `OPERATIONS.md` (`operations-doc`);
    - each actual Dockerfile and `.dockerignore` → `build/<component>/Dockerfile` and `build/<component>/.dockerignore`;
-     include the build command, context path and source commit (sources are obtained from that commit separately);
+     include the frontend's nginx settings under build/frontend/nginx/, the build command, context path and source commit (sources are obtained from that commit separately);
    - after scanning, the complete per-image reports, manifest and any approved dated risks in `scan/`.
 5. checks the folder against `DEPLOY.md`, so an operator never gets an
    instruction for a file they do not have. A file name is a backtick span
@@ -520,12 +530,24 @@ Images are handed over as one file, never pushed to a registry. Write
    done
    [ "$missing" -eq 0 ] || exit 1
    ```
-6. prints the folder, the tar size, both image names with tags and the
-   platform.
+6. prints the folder, archive size, tags and platform. Finish the build script with the scan below. Copy
+   trivy_images.py and scan_summary.py from this skill and trivy_reports.py from security-audit/scripts
+   into the project's scripts/ directory. Use the actual built tags; omit an absent component.
+
+   ```sh
+   if [ "${SKIP_SCAN:-0}" = 1 ]; then
+       echo 'ВНИМАНИЕ: скан пропущен (SKIP_SCAN=1). Комплект не проверен.' >&2
+       exit 0
+   fi
+   exec python3 scripts/trivy_images.py --out "release/$APP_VERSION/scan" "$BACKEND_IMAGE" "$FRONTEND_IMAGE"
+   ```
+
+   Keep scan/trivy-backend.json, scan/trivy-frontend.json and scan/summary.txt with the manifest.
+   A failed scan retains its partial summary and exits nonzero. Fix the failure before hand-over.
 
 The file name carries the version so the releases sit side by side and an
-older one is still there for a rollback; a rebuild of the same version
-replaces its folder's contents (the build date is in the image tags inside).
+older one is still there for a rollback. Refuse an existing delivered version directory before building.
+Use a new product version even for changes limited to nginx or a base image.
 `release/` is in `.gitignore` and `.dockerignore`.
 
 The receiver runs `docker load -i <project>-<APP_VERSION>.tar`; both images

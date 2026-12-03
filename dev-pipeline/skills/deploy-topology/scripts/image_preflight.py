@@ -54,6 +54,24 @@ def prometheus(body: str) -> bool:
     return bool(samples) and all(SAMPLE.fullmatch(line) for line in samples)
 
 
+def nginx_problems(name: str, content: str) -> list[str]:
+    active = re.sub(r'#[^\n]*', '', content)
+    findings = []
+    if re.search(r'^\s*upstream\s+\S+\s*\{', active, re.M):
+        findings.append("статический upstream")
+    if '127.0.0.11' in content or re.search(r'proxy_pass\s+(?!\$backend_upstream\s*;)', active):
+        findings.append("зашит адрес DNS или proxy_pass")
+    if name.endswith('upstream.conf.template'):
+        if not re.search(r'resolver\s+\$\{NGINX_LOCAL_RESOLVERS\}[^;]*\bipv6=off\s*;', active):
+            findings.append("resolver должен брать DNS пода и отключать IPv6")
+        if not re.search(r'default\s+"?\$\{BACKEND_PROTOCOL\}://\$\{BACKEND_SERVICE\}"?;', active):
+            findings.append("источник адреса — BACKEND_SERVICE")
+    if name.endswith('default.conf.template'):
+        if not re.search(r'location\s+=\s+/health/ready\s*\{[^}]*proxy_pass\s+\$backend_upstream;', active):
+            findings.append("нет сквозной проверки /health/ready")
+    return findings
+
+
 def inspect_tar(archive: tarfile.TarFile, roots: list[str]) -> list[str]:
     problems = []
     for member in archive:
@@ -64,8 +82,7 @@ def inspect_tar(archive: tarfile.TarFile, roots: list[str]) -> list[str]:
         # Inspect nginx configs as well, but do not mistake the base CA store for project secrets.
         if member.isfile() and name.startswith('etc/nginx/') and name.endswith(('.conf', '.template')):
             content = archive.extractfile(member).read().decode('utf-8', 'replace')
-            if re.search(r'^\s*upstream\s+\S+\s*\{', content, re.M):
-                problems.append(f'/{name}: static upstream block')
+            problems.extend(f'/{name}: {issue}' for issue in nginx_problems(name, content))
         if not own or not (member.isfile() or member.issym() or member.islnk()):
             continue
         # Runtime dependencies may carry licences/tests; application files may not.
@@ -248,7 +265,8 @@ def stand(root: Path, descriptor: Path) -> None:
                     require(spec['api_body'] in wait(entry + spec['api_path'], 200), 'frontend did not reach expected backend')
                 api_ok()
                 # Check leakage with a healthy backend, not while it is stopped.
-                for path in ('/metrics', '/health/live', '/health/ready', '/actuator/prometheus'):
+                wait(entry + '/health/ready', 200)
+                for path in ('/metrics', '/health/live', '/actuator/prometheus'):
                     code, body = get(entry + path)
                     require(code in (401, 403, 404) and not prometheus(body), f'public service endpoint: {path}')
                 compose('stop', backend['service'])
@@ -257,6 +275,7 @@ def stand(root: Path, descriptor: Path) -> None:
                 entry = url(front['service'], front['port'])
                 wait(url(front['service'], front.get('health_port', 8081)) + '/_healthz', 200)
                 wait(entry + '/', 200)
+                wait(entry + '/health/ready', 502)
                 compose('up', '-d', '--no-deps', '--no-build', '--pull', 'never', backend['service'])
                 base = url(backend['service'], backend['port']); wait(base + '/health/ready', 200); api_ok()
                 compose('up', '-d', '--no-deps', '--no-build', '--pull', 'never', '--force-recreate', backend['service'])
@@ -264,6 +283,8 @@ def stand(root: Path, descriptor: Path) -> None:
             if deps:
                 compose('stop', *deps)
                 wait(base + '/health/ready', 503)
+                if front:
+                    wait(entry + '/health/ready', 503)
                 require(get(base + '/health/live')[0] == 200, 'liveness depends on store')
                 compose('restart', backend['service'])
                 base = url(backend['service'], backend['port'])

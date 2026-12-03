@@ -54,7 +54,7 @@ is «позже»»: a non-answer counts as «позже»), the «The branch» 
 
 ## Schema-based environment migration
 
-Apply `schema-env-two-stands` as one ordinary commit on the current upgrade branch. Preserve the service version.
+Apply `schema-env-two-stands` (also indexed as `env-schema`) as one ordinary commit on the current upgrade branch. Preserve the service version.
 Inventory the tracked dev Compose contract, project name, volumes, effective defaults, ports and required inputs.
 Use disposable copies and **synthetic** legacy env files with extra keys, empty and custom values. Compare old and
 new effective dev settings and exercise startup. Preserve legacy overrides where supported (Compose interpolation

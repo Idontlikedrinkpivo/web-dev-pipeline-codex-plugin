@@ -28,6 +28,11 @@ class Settings(BaseSettings):
 
 
 # Field.is_required() is the same no-default rule used at startup.
+FRONTEND = {
+    "BACKEND_SERVICE": dict(required=True, **meta("Frontend", "Адрес API в Kubernetes <сервис>.<namespace>.svc.cluster.local:<порт>", "<адрес>:<порт>")),
+    "BACKEND_PROTOCOL": dict(required=True, **meta("Frontend", "Протокол соединения с API", "http")),
+    "SECURE_MODE": dict(required=True, **meta("Frontend", "Режим входящего соединения", "plain")),
+}
 COMPOSE_INPUTS = {"DEV_BIND": dict(secret=False, purpose="Интерфейс сайта на этой машине")}
 LOCAL_INPUTS = {".env.test.local": {"API_TOKEN": ""},
                 ".env.dev.local": {"API_TOKEN": "", "DEV_BIND": "127.0.0.1"}}
@@ -43,7 +48,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.env_schema import COMPOSE_INPUTS, LOCAL_INPUTS, Settings
+from app.env_schema import COMPOSE_INPUTS, FRONTEND, LOCAL_INPUTS, Settings
 
 DOC = Path("documentation/deploy/deploy.md")
 START, END = "<!-- env-doc:start -->", "<!-- env-doc:end -->"
@@ -55,6 +60,7 @@ def pair(name, value, info):
         raise ValueError(name)
     if info["secret"] and value and not re.fullmatch(r"<[^<>]+>", value):
         raise ValueError(f"secret example: {name}")
+    purpose = purpose[:1].upper() + purpose[1:]
     labels = [label for key, label in (("required", "[required]"), ("secret", "[secret]")) if info.get(key)]
     return f"# {' '.join([*labels, purpose])}\n{name}={value}"
 
@@ -62,6 +68,7 @@ def pair(name, value, info):
 def render(root, *, check=False):
     entries = {name: dict(field.json_schema_extra, required=field.is_required())
                for name, field in Settings.model_fields.items()}
+    entries.update(FRONTEND)
     inputs = entries | COMPOSE_INPUTS
     sections, tables = [], []
     for block in dict.fromkeys(info["block"] for info in entries.values()):
@@ -72,7 +79,7 @@ def render(root, *, check=False):
                 continue
             pairs.append(pair(name, info["prod"], info))
             cells = [name, "да" if info["required"] else "нет", "да" if info["secret"] else "нет",
-                     info["prod"], info["purpose"]]
+                     info["prod"], info["purpose"][:1].upper() + info["purpose"][1:]]
             rows.append("| " + " | ".join(c.replace("|", r"\|") for c in cells) + " |")
         sections.append("\n\n".join(pairs))
         tables.append("\n".join(rows))
@@ -118,7 +125,7 @@ if __name__ == "__main__":
 ```python
 import pytest
 from pydantic import ValidationError
-from app.env_schema import Settings, COMPOSE_INPUTS, LOCAL_INPUTS
+from app.env_schema import Settings, COMPOSE_INPUTS, FRONTEND, LOCAL_INPUTS
 from scripts.env_doc import render
 
 
@@ -131,7 +138,8 @@ def test_schema_and_empty_values(monkeypatch, tmp_path):
         Settings()
     fields = Settings.model_fields
     assert fields["APP_ENV"].is_required()
-    assert not fields.keys() & COMPOSE_INPUTS.keys()
+    assert not fields.keys() & (COMPOSE_INPUTS.keys() | FRONTEND.keys())
+    assert FRONTEND["BACKEND_SERVICE"]["required"]
     for keys in LOCAL_INPUTS.values():
         assert keys.keys() <= (fields.keys() | COMPOSE_INPUTS.keys())
     for f in fields.values():

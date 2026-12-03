@@ -59,7 +59,9 @@ comes from this project's files.
 
 Комплект: `<project>-<версия>.tar` (образы `<project>-backend:<тег>`,
 `<project>-frontend:<тег>`), этот файл, `prod.env.example` —
-переменные прода с пометками, и `openapi.yaml` — контракт API.
+переменные прода с пометками, `openapi.yaml` — контракт API. В `build/` лежат Dockerfile, .dockerignore
+и настройки nginx, в `scan/` — отчёты по образам и сводка. Адрес API для frontend задайте через
+BACKEND_SERVICE в виде `<сервис>.<namespace>.svc.cluster.local:<порт>`.
 
 Загрузка образов: `docker load -i <project>-<версия>.tar`
 
@@ -93,6 +95,18 @@ build/<компонент>/Dockerfile и .dockerignore каждого образ
 CI_COMMIT_SHORT_SHA доступны в образе; backend публикует app_build_info. Базы заново проверены перед выпуском.
 Исходники для пересборки берутся из указанного commit отдельно; build/ не является полным исходным кодом.
 
+### Состав комплекта и проверки образов
+
+В build/ находятся файлы сборки по компонентам. Скан выполняется по загруженным тегам обоих образов.
+Команду повторяют для каждого тега:
+
+```sh
+trivy image --scanners vuln,secret --image-config-scanners secret --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --format json <образ>:<тег>
+```
+
+`scan/trivy-backend.json` и `scan/trivy-frontend.json` содержат результаты,
+`scan/summary.txt` — версию сканера, дату базы и находки по уровням. Секрет или непринятый CRITICAL блокирует поставку.
+
 ## Контейнеры
 
 | Контейнер | Образ | Команда | Запуск |
@@ -123,10 +137,9 @@ CI_COMMIT_SHORT_SHA доступны в образе; backend публикует
 с таймаутом 2 с, поэтому таймаут пробы — 3 с. Проверка запуска (startup) не нужна: backend готов
 через 3 с (раздел «Ресурсы»).
 
-Наружу публикуется только `frontend:8080`. Служебные пути backend — `/health/live`, `/health/ready`,
-`/metrics` — доступны только внутри кластера на порту 3000: `frontend` проксирует к бэкенду лишь
-`/api/`. TLS и внешний прокси перед `frontend` — на стороне эксплуатации; `frontend` работает по
-HTTP, а адрес бэкенда получает из `BACKEND_SERVICE` (в кластере FQDN:port).
+Проверьте `GET /health/ready` через frontend:8080. Ответ 200 подтверждает путь до готового API.
+Проба /_healthz проверяет только nginx. Метрики и /health/live доступны внутри кластера.
+Frontend берёт адрес из BACKEND_SERVICE (`<сервис>.<namespace>.svc.cluster.local:<порт>`), DNS — из /etc/resolv.conf пода.
 Отдельный служебный порт backend не нужен: проверки и метрики остаются на порту приложения и не входят в
 публичные маршруты. Для API без frontend закрыть /health, /health/*, /metrics и /actuator на внешнем входе;
 проверить запрет при работающем backend. Указание порта само по себе не является защитой.
@@ -254,9 +267,15 @@ ALTER DEFAULT PRIVILEGES FOR ROLE <schema>_migrate IN SCHEMA <schema>
 
 ## Первый запуск
 
-Как появляется первый администратор (или начальные данные) — по шагам.
+Проверьте список первых администраторов в prod.env.example. Если список взят из dev, подтвердите адреса для этого развёртывания.
+
+## Что изменилось для развёртывания
+
+<Перечислите изменения переменных, образов, портов, проб и миграций со ссылкой на версию.>
 
 ## Обновление на новую версию
+
+### С <прошлая> на <версия>
 
 1. `docker load -i <project>-<новая версия>.tar`.
 2. Запустить `migrate` нового образа, дождаться кода 0.
@@ -482,7 +501,7 @@ with the card's «Ресурсы» row the same.
 
 ## The variables file
 
-Commit `deploy/prod.env.example`. Copy it unchanged into the release as `prod.env.example`. The project
+Commit `deploy/prod.env.example`. Copy it into the release, then fill its administrator list with the kit helper. Ship the result as `prod.env.example`. The project
 generator renders it from the production entries and refreshes the marked tables in this document.
 See `env-and-config-contract.md` for the schema and file formats. The root example covers the two stands.
 
@@ -555,7 +574,7 @@ S3_BUCKET у backend есть в схеме, но нет в таблице
 «deploy.md: runAsUser backend 0, в Dockerfile USER 1000».
 
 The test reads the document; whether the built folder really holds the
-files is checked at build time — `scripts/build-images.sh` ends by looking
+files is checked at build time — `scripts/build-images.sh` checks before the final scan by looking
 up each file `DEPLOY.md` names in `release/<version>/` and fails naming the
 one that is missing. Someone who adds a variable, changes a port or a
 `USER`, or adds an extension and forgets the document then finds out in CI,

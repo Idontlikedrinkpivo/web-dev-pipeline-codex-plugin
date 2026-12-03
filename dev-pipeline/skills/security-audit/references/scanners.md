@@ -145,7 +145,7 @@ array `Results`. Result entries require `Target`; any vulnerability entries
 require `VulnerabilityID` and a Trivy severity. Additional Trivy fields are allowed.
 
 Run `python3 "<security-audit skill folder>/scripts/trivy_reports.py" "$OUT/trivy-manifest.json"`.
-Exit 0 confirms completeness only; apply the hand-over gate with `deploy-topology/scripts/trivy_images.py --check` to the findings.
+For a release inspect scan/summary.txt and the component-named JSON reports from the build. Exit 0 confirms completeness only; apply the hand-over gate with `deploy-topology/scripts/trivy_images.py --check` to the findings.
 Any secret at any severity blocks; every CRITICAL blocks unless explicitly approved against the image digest,
 CVE/package/target with acceptance and expiry dates. No secret risk waiver. Reports/manifest belong in
 release/<version>/scan; the runner records both scanners and all severities and strips secret excerpts. Exit 2 means incomplete/invalid evidence; a recorded scanner error

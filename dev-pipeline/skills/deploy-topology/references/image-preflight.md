@@ -11,7 +11,7 @@ python3 <deploy-topology>/scripts/trivy_images.py --out release/VERSION/scan IMA
 ```
 
 Use --app-root for application paths outside /app or the image WORKDIR (repeatable). The exported filesystem is
-streamed without extraction. Base dependencies/CA roots are not project files. A scan of the final filesystem
+streamed without extraction. Base dependencies/CA roots are not project files. The frontend must proxy exact /health/ready to BACKEND_SERVICE, with DNS from the pod; smoke it with a custom resolver and port as in images.md. A scan of the final filesystem
 cannot detect secrets in deleted layers: Trivy is mandatory as well. Public CDN references in built HTML/CSS/JS,
 working config, tests, keys, Compose files and static nginx upstream blocks fail acceptance.
 

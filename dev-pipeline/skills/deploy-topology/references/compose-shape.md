@@ -327,7 +327,7 @@ Present in both stand files, after `backend`. The image is the SPA image of
 - `frontend` waits for `backend` to be healthy, not merely started.
 - In prod only `frontend` publishes a port (loopback); `backend` publishes none —
   the browser reaches the API through `/api/` on the same origin, and the
-  backend's `/health/*` and `/metrics` are not reachable through it. In test
+  exact /health/ready reaches the backend while /metrics and other health paths remain internal. In test
   and dev `backend` may keep its loopback port for direct API checks.
 - `frontend`'s healthcheck (image with a shell) uses the 8081 health port,
   not a page of the app.
@@ -377,9 +377,7 @@ CI instead of shipping:
   `/tmp` in `tmpfs`, `ALL` in `cap_drop`, `no-new-privileges:true` in
   `security_opt`, and no `user:`; in test `migrate` and `backend` have
   different `DATABASE_URL`s, neither with the database image's superuser.
-- With a client: no `<<…>>` placeholder is left in `nginx/`, and its only
-  uncommented `proxy_pass` is under `location /api/` (the backend's
-  `/health/*` and `/metrics` stay off the entry point). With a shell,
+- With a client: no `<<…>>` placeholder is left in `nginx/`, and its proxy routes are /api/ and exact /health/ready. With a shell,
   `frontend`'s healthcheck reaches `:8081/_healthz` and its environment
   sets `BACKEND_SERVICE`, `BACKEND_PROTOCOL` and `SECURE_MODE`; without
   one, all rendered configuration is a read-only runtime mount (images.md); no environment values baked in.
@@ -406,6 +404,6 @@ CI instead of shipping:
   loading fail (a config-layer test, not a compose check).
 
 The acceptance stand is isolated by `scripts/image_preflight.py`, using the descriptor in
-`references/image-preflight.md`. Public nginx proxies only /api and returns 404 for management paths; dynamic
+`references/image-preflight.md`. Public nginx proxies /api/ and exact /health/ready and returns 404 for other management paths; dynamic
 resolver/variable lookup is mandatory. APP_VERSION and CI_COMMIT_SHORT_SHA are set in each runtime Dockerfile.
 No `.env.example` exception in .dockerignore; ship Dockerfiles, ignores and complete scan evidence in the release.

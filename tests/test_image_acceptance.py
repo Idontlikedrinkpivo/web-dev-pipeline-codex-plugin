@@ -46,7 +46,7 @@ class Contents(unittest.TestCase):
     def test_cdn_and_upstream(self):
         self.assertTrue(self.inspect({'usr/share/nginx/html/app.js':'fetch("//cdn.jsdelivr.net/pkg")'}))
         self.assertTrue(self.inspect({'etc/nginx/templates/upstream.conf.template':'upstream backend { server backend:8000; }'}))
-        self.assertEqual(self.inspect({'etc/nginx/templates/upstream.conf.template':'resolver 127.0.0.11;\nmap $host $up { default "http://backend:8000"; }'}), [])
+        self.assertTrue(self.inspect({'etc/nginx/templates/upstream.conf.template':'resolver 127.0.0.11;\nmap $host $up { default "http://backend:8000"; }'}))
 
     def test_prometheus_and_noisy_logs(self):
         self.assertTrue(preflight.prometheus('# TYPE app_build_info gauge\napp_build_info{version="1"} 1\n'))

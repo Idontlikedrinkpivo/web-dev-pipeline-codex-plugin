@@ -23,6 +23,12 @@ A «ломает» alone makes a MINOR, not a MAJOR. Before the first release
 versions are `0.x.y` (a new project: the number is asked, `0.1.0` recommended); the owner says
 when the first release, `1.0.0`, is.
 
+## A rebuilt kit
+
+Once a kit has been handed over, reserve its version, image tags and folder for rollback. A change to the image,
+base packages, nginx configuration, or shipped operator files requires a new product version (at least PATCH).
+Record the operator-visible change in DEPLOY.md, then build under release/<new-version>/.
+
 ## Opening the iteration
 
 **The iteration opens at its first stage that commits anything or writes

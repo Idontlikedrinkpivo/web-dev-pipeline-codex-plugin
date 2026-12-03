@@ -1,5 +1,5 @@
 # Request-time lookup; BACKEND_SERVICE is FQDN:port in Kubernetes.
-resolver ${NGINX_LOCAL_RESOLVERS} valid=5s;
+resolver ${NGINX_LOCAL_RESOLVERS} valid=5s ipv6=off;
 resolver_timeout 2s;
 map $host $backend_upstream {
     default "${BACKEND_PROTOCOL}://${BACKEND_SERVICE}";

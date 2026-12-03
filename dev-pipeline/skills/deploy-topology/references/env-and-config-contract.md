@@ -6,6 +6,10 @@ For Zod use [the TypeScript template](env-doc-typescript.md). For pydantic-setti
 
 Each application entry has a parser, block, required flag, secret flag, one Russian line of purpose, an optional
 default and a production example. Include variables consumed by other shipped processes, including the frontend.
+Frontend image inputs have their own metadata in the catalogue. Mark BACKEND_SERVICE, BACKEND_PROTOCOL and
+SECURE_MODE required in both outputs. Describe the Kubernetes target as <сервис>.<namespace>.svc.cluster.local:<порт>.
+Generate capitalized Russian descriptions. When the schema reaches the project's line limit, extract nginx
+metadata, stand inputs and local-file membership into separate modules and import them from the catalogue.
 Keep Compose-only inputs in a short adjacent list (name, secret, purpose). Reference entries by name for test/dev
 membership. Keep default values in the schema. Startup and docs derive required keys from required entries
 without defaults. Treat an empty string like an absent input **before parsing**, including numeric or enum values.

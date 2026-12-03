@@ -92,7 +92,13 @@
         try_files $uri =404;
     }
 
-    # No service endpoint is exposed by the public entry, even through SPA fallback.
+    # End-to-end readiness uses the same upstream and TLS policy as the API.
+    location = /health/ready {
+        proxy_pass $backend_upstream;
+        include <<CONF_DIR>>/backend-${BACKEND_PROTOCOL}.conf;
+        proxy_set_header Host $http_host;
+        access_log /dev/stdout json_combined if=$log_request;
+    }
     location = /metrics { return 404; }
     location = /health { return 404; }
     location ^~ /health/ { return 404; }

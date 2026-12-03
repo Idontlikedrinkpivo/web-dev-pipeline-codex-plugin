@@ -95,7 +95,7 @@ The kit is optional in every version. A user request for this version's kit sele
 per `pipeline/references/question-format.md`: «Собрать комплект поставки `release/<version>/`?»
 
 - **A. Собрать** — check the audit (8.1). Compare the configuration schema, compose files, `build/` and migrations to the previous tag.
-  Regenerate the schema outputs and update the deploy instructions for those changes (8.2). Check the manifest version, build and scan (8.4–8.5),
+  Regenerate the schema outputs and review the diff of deploy.md and deploy/prod.env.example against that tag (8.2). Check the manifest version, build and scan (8.4–8.5),
   refresh verify (7a) if a screen or operation changed, run `deploy_check.py . --version <version>` and finish with Step 9. Track only these
   steps in progress. A new container or external dependency needs the full topology workflow.
 - **B. Не нужен — в итоге запишется «не собирался»**. End the stage and carry «Релиз: не собирался — не нужен»
@@ -258,7 +258,7 @@ writing them:
 - the test file copyable;
 - Dockerfiles: no hot reload, exec form, pinned `FROM`, numeric non-root `USER`;
 - app services hardened, two database accounts in test;
-- the client's nginx: no placeholder left, only `/api/` proxied, the healthcheck per the shell answer;
+- the client's nginx: no placeholder left, /api/ and exact /health/ready proxied, the healthcheck per the shell answer;
 - the build script and the release folder;
 - `deploy.md` agrees with the image contract and the typed schema ("The sync test" in
   `references/deploy-doc.md`);
@@ -339,7 +339,7 @@ from the project's own Dockerfiles and compose files as they are
    `release/1.4.0/room-booking-1.4.0.tar`), and beside it every other file
    the operators get: `DEPLOY.md`; `prod.env.example` copied from `deploy/`; `openapi.yaml`, one file (a split contract bundled); and
    `OPERATIONS.md` when the operations document exists (`operations-doc`,
-   the next stage). The script ends by checking that every file `DEPLOY.md`
+   the next stage). Before the final scan the script checks that every file `DEPLOY.md`
    names is in the folder, and fails naming the one that is not.
    `release/` is in `.gitignore` and `.dockerignore`. Images leave as the
    tar only — no push: the operators load them into their own registry. Recheck every base against its registry
@@ -347,7 +347,7 @@ from the project's own Dockerfiles and compose files as they are
 4. **Run it once** and report the folder, the tar size, the image tags and the platform;
    if Docker or buildx is not available here, say so instead of claiming the
    build. Add the «Сборка образов» section to the README; inspect every exported image with image_preflight.py contents.
-5. **Scan and gate each exact image**: `python3 <skill>/scripts/trivy_images.py --out release/<version>/scan IMAGE...`.
+5. **Verify the final scan in the project build script** (images.md → Hand-over). Install all three Python helpers beside the builder. Record the summary and any explicit SKIP_SCAN=1 warning.
    Both vulnerability and secret scans run at every severity; preserve the complete expected image list, distinct
    reports, image IDs and exit codes. The existing trivy_reports.py completeness validator remains mandatory.
    Empty/invalid/wrong-image/missing evidence fails; a valid Results: [] is not an empty report. Any secret or
@@ -358,7 +358,7 @@ from the project's own Dockerfiles and compose files as they are
 
 `release/`, not `dist/`: `clean` scripts and bundlers empty `dist/` before a
 build, and the hand-over archive would go with it. A folder per version
-keeps the previous release for a rollback; a rebuild replaces its own.
+keeps the previous release for rollback. A rebuilt kit receives a new product version.
 Then run `python3 "<folder of this SKILL.md>/scripts/deploy_check.py" .` and fix every line before Step 9's commit.
 
 ### Step 9. Commit

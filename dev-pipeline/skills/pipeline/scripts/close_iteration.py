@@ -163,6 +163,21 @@ def main() -> None:
                   "находки), а если пользователь от него отказался, запишите в итоге строку «| Безопасность | … | "
                   "пропущен — <причина> |»"))
 
+    if (root / "scripts/build-images.sh").is_file():
+        release = root / "release" / version
+        reports = [p for p in (release / "scan").glob("*.json")
+                   if p.name not in {"trivy-manifest.json", "accepted-risks.json"} and p.stat().st_size]
+        archive = any(p.is_file() and p.stat().st_size for p in release.glob("*.tar"))
+        summary_file = folder / "summary.md"
+        text = summary_file.read_text() if summary_file.is_file() else ""
+        row = re.search(r"^\|\s*Релиз\s*\|[^|]*\|\s*([^|\n]+?)\s*\|", text, re.M)
+        result = row[1].strip() if row else ""
+        decided = bool(re.fullmatch(r"не собирался\s*[—–-]\s*[^<>]+", result, re.I)
+                       or (f"release/{version}/" in result and "<" not in result))
+        steps.append(("0 релиз", bool(archive and reports) or decided,
+                      "" if (archive and reports) or decided else
+                      f"нужны архив и отчёты release/{version}/scan/ либо решение в строке «Релиз»"))
+
     stamped, stamp_reason = stamp_gate(root)
     steps.append(("1 штамп", stamped, stamp_reason))
     _, dirty = git(root, "status", "--porcelain", "--", "documentation", ":!documentation/plans")

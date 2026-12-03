@@ -78,6 +78,8 @@ The «every-stage» section is printed after the stage's own.
 
 ## ui-design
 
+- Restore the current Figma file key, page IDs, audit evidence and contrast decisions. Verify the read-only audit after each draw; in MODE system compare screenshots and nodeIds against the saved before state.
+
 - The Figma builder draws; the session checks each screen against the frames register and the UX checklists
   (`ux-patterns`) and writes its row in `progress-design.md` with Edit.
 - The register header holds «Кадры рисует» and «Дизайн ведёт».

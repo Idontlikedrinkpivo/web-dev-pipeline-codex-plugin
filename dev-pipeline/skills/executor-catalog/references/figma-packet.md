@@ -59,7 +59,7 @@ SKILL           The Figma skills (figma-use, figma-generate-design) exist
 
 EXECUTOR        figma-opus | figma-sonnet
 FILE            <figma.com URL>
-MODE            draw | edit | rename | direction | restyle
+MODE            draw | edit | rename | direction | restyle | system
 PAGE            <the page new frames go on: the page that holds the
                 existing screens | a new page `✅ Экраны · «<имя>»` when
                 the whole interface is redrawn>
@@ -82,6 +82,9 @@ VISUAL DIRECTION <draw, edit, restyle: the chosen direction — its name;
                 no direction was chosen — follow EXISTING FRAMES;
                 `declined` when the user declined the step (the register
                 says «отказ — …»)>
+SYSTEM          <owner, linked library if any, Tokens page ID, path to figma-system.md>
+AUDIT           <current findings, affected page IDs, before evidence for MODE system>
+CONTRAST        <pairs, measured ratios, owner's decisions for a system migration>
 OPTIONS         <MODE direction only: two or three plans in the same shape,
                 each with its letter and name>
 PROGRESS FILE   <documentation/plans/<version>/progress-design.md>
@@ -99,7 +102,7 @@ UI WISHES       <the lines of documentation/requirements/srs/ui-wishes.md
 
 SCREENS
   <for each screen this run touches:
-   S-id · name — mark: новый экран | правка | редизайн | перекраска
+   S-id · name — mark: новый экран | правка | редизайн | перекраска | приведение к системе
    Акторы: A-ids; for each role, the actions it has and the ones it must
      not see (hidden) or sees disabled with a reason
    Вход: where the actor arrives from; Соседи: the S-ids it leads to
@@ -200,7 +203,8 @@ RULES
   them: put new frames on PAGE — the page that holds the existing screens
   unless PAGE names a new one — and do not rename, move, or regroup what is
   there. A new PAGE gets the structure of `✅ Экраны` below.
-  - `📄 Обложка`: one 1920×1080 frame with the product name, the SRS path
+  - Use a top-level Section for every group on a pipeline-owned page, including the cover, directions and archive.
+  - `📄 Обложка`: inside its Section, one 1920×1080 frame with the product name, the SRS path
     and version, and today's date (ISO, `2026-10-04`). Update the date and
     version on every run that draws.
   - `✅ Экраны`: one Section per area or flow (`Брони`, `Профиль`), its
@@ -244,31 +248,11 @@ RULES
   variables, the layout, the one bold thing outside library components).
   Where the two disagree, follow the library and name the disagreement in
   the report.
-- When there is none, build in the **shadcn/ui style** (the look the
-  pipeline's React + Vite and Next.js stacks build with), so a frame maps
-  to code one to one. First create one local set on the `🎨 Tokens` page and
-  bind every screen to it; do not restyle per screen:
-  - colour variables named like shadcn/ui theme tokens, with the values of
-    VISUAL DIRECTION: `background`, `foreground`, `card`,
-    `card-foreground`, `muted`, `muted-foreground`, `primary`,
-    `primary-foreground`, `secondary`, `secondary-foreground`, `accent`,
-    `accent-foreground`, `destructive`, `destructive-foreground`,
-    `border`, `input`, `ring`, `chart-1` … `chart-5` — in a `Light` mode,
-    and a `Dark` mode of the same collection when the direction has a dark
-    theme. With VISUAL DIRECTION `declined`: a neutral grey scale plus one
-    accent;
-  - spacing on Tailwind's 4 px scale, multiples of 8 for layout gaps and
-    padding, row heights by the direction's density (UX-10); the
-    direction's radius scale and shadow scale (UX-58);
-  - type on Tailwind's sizes (12/14/16/18/20/24/30 px), the direction's
-    families (one or two, each with Cyrillic), at most three weights;
-  - components shaped as shadcn/ui ones: Button (default, secondary,
-    outline, ghost, destructive, and destructive-outline — red text and
-    outline at secondary weight for a destructive action on a page or in a
-    menu, UX-37), Input with a label above, Table, Card,
-    Dialog, Toast (Sonner), Skeleton for loading. Reuse one component
-    everywhere the same thing appears.
-- Every frame uses Auto Layout, so it stretches with the width.
+- For local components and variables use frontend-design/references/figma-system.md. Before drawing,
+  map the chosen palette into Primitives and Semantic, evaluate contrast and document approved ramp changes.
+  Build text/effect styles and the component properties and states there, then assemble screens from instances.
+  If a direction was declined, use the neutral ramp and one accent. Follow the same contract for edit and restyle.
+- Use Auto Layout with the shape, divider and named canvas exceptions in figma-system.md.
 - Usability, each checkable on the screenshot (`ux-patterns` ids in
   brackets; the PRODUCT TYPE variant where a rule has one):
   - one primary action per screen and per nested step; secondary actions
@@ -337,22 +321,25 @@ change. SCREENS and EXISTING FRAMES are untouched.
 MODE restyle: give the frames in SCREENS and APP-WIDE STATES the look of
 VISUAL DIRECTION and change nothing else — structure, layer names, texts,
 the annotation frames and every nodeId stay.
-1. On `🗄 Архив`, a frame `<date> · Прежнее направление` with the current
+1. Inside a Section on `🗄 Архив`, a frame `<date> · Прежнее направление` with the current
    variables as swatches (name, value) and the text styles, so the old
    look can be restored.
-2. Update the local variables to VISUAL DIRECTION by role: a variable
+2. Build the two collections per figma-system.md. Change the primitive values or role aliases for the new direction; a variable
    keeps its name (a designer's `Brand/Primary` takes the `primary`
    value), so the code that maps to it keeps working; a missing role is
    created under its shadcn/ui name, a `Dark` mode when the direction has
    a dark theme. Update the text and effect styles the same way. A linked
    library's variables are not edited: return BLOCKED.
-3. Rebind every fill, stroke, text, radius and effect on those frames that
-   is hardcoded or bound to a removed style to the matching variable.
+3. Bind fills and strokes to Semantic, radius to the numeric primitive, and text and effects to the matching styles.
 4. Fit the components to the direction — radius, shadow, the shape of
    buttons and fields, row height for the density — without changing
    what they hold.
 5. Screenshot every screen and state: no clipped or overlapping text,
    contrast holds, no template tells.
+
+MODE system: follow ui-design/references/system-mode.md. The before audit, screen IDs and before screenshots
+identify the authorised scope. Preserve screen identity and appearance. Build local foundations and masters,
+bind existing layers, and verify the same screens after each section. Return unresolved pairs for the owner.
 
 MODE rename (index mode, with the user's consent): change nothing the actor
 sees. Rename the interactive and data layers of the listed screens by
@@ -370,6 +357,7 @@ STATUS            DONE | BLOCKED
 PROGRESS          each screen's row, bar and count set as you went: yes |
                   no — which not
 FILE KEY          the fileKey
+SYSTEM            collections, Tokens page ID, component sets, unresolved audit errors and contrast decisions
 TOKENS            library | local (created) | local (updated) | none
 TILES             MODE direction only, per option: <letter> <nodeId> — as
                   planned | changed: what and why

@@ -101,10 +101,13 @@ Keep existing components and the chosen UI kit; record why a new dependency is n
    register's «Размеры» (an older register's desktop width) is built first; a narrow width with a frame follows that
    frame; every other size has no frame and is held by `web-design-guidelines` → Responsive layout — breakpoints from
    the register, a maximum width or more columns on an ultrawide screen, the key content within the lowest height,
-   fluid sizes, widgets by their container — with no sideways page scroll at any size (UX-74). **Theme** comes from the Figma variables (`get_variable_defs`): each one maps to
+   fluid sizes, widgets by their container — with no sideways page scroll at any size (UX-74). **Props and type.** Read the register's «Система в Figma» and Tokens nodeId. Map Figma variant, size and state
+   to component props and interactive CSS/pseudo-states. Implement TEXT as a label/content prop, BOOLEAN as a flag,
+   INSTANCE_SWAP as an icon or content slot. Map text-sm/Medium to text-sm font-medium and preserve its line height.
+   **Theme** resolves Semantic through Primitives in each mode and comes from the Figma variables (`get_variable_defs`): each one maps to
    the project's theme variable for the same role — on shadcn/ui its theme variable of the same name; in a project with
    its own names (`--color-surface`, `--text-strong`) the one for that role — light and dark, in the project's one theme
-   file; radius, shadows and fonts likewise. A restyle in Figma is a theme unit: the theme file changes, and the screens
+   file; radius, shadows and fonts likewise. A restyle or system migration in Figma feeds a theme unit: the theme file changes, and the screens
    follow without edits unless one hardcodes a value — that value moves into the theme in the same unit. **Fonts** come
    from the frame: the family, weights and sizes its text styles or variables name. Load that family with its `cyrillic`
    subset (the framework's font loader or self-hosted files, UX-59) instead of letting the browser fall back to a system

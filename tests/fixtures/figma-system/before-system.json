@@ -1,0 +1,93 @@
+{
+  "provenance": {
+    "source": "c0bff057",
+    "sample": "before-system",
+    "fileKey": null,
+    "contrastMeasured": false
+  },
+  "pages": {
+    "screens": [
+      "✅ Экраны"
+    ],
+    "components": "🧩 Компоненты",
+    "tokens": "🎨 Tokens"
+  },
+  "variables": {
+    "collections": [
+      "Tokens"
+    ],
+    "roles": [],
+    "floats": [],
+    "rawSemantic": 0,
+    "visiblePrimitives": 0
+  },
+  "styles": {
+    "text": [],
+    "effects": []
+  },
+  "sets": [
+    {
+      "name": "Button",
+      "axes": {
+        "variant": [
+          "default",
+          "secondary",
+          "outline",
+          "ghost",
+          "destructive"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "disabled"
+        ]
+      },
+      "described": false
+    }
+  ],
+  "screenFrames": 24,
+  "screen": {
+    "issues": {
+      "hexFill": 12,
+      "unstyledText": 340,
+      "defaultNames": 3,
+      "nonAL": 4
+    },
+    "examples": {
+      "hexFill": [
+        "S-1 · Вход › форма › Frame 12"
+      ],
+      "defaultNames": [
+        "S-1 · Вход › форма › Frame 12"
+      ],
+      "nonAL": [
+        "S-2 · Брони › таблица"
+      ],
+      "unstyledText": [
+        "S-1 · Вход › форма › заголовок"
+      ]
+    },
+    "affected": {}
+  },
+  "componentNotes": [
+    {
+      "name": "Button",
+      "issues": {
+        "unstyledText": 10,
+        "hexFill": 4
+      }
+    }
+  ],
+  "diagnostics": {
+    "errors": {},
+    "notes": {
+      "Слой вне раздела": {
+        "count": 1,
+        "examples": [
+          "FRAME Frame 12"
+        ]
+      }
+    }
+  },
+  "contrast": []
+}

@@ -17,6 +17,9 @@ description: >-
 > `ux-patterns`; fonts must have Cyrillic. Every change is listed in
 > `VENDORED.md`.
 
+For product screens, apply [the Figma system contract](references/figma-system.md) to the chosen direction.
+It defines the two variable layers, contrast decisions, component properties and states, styles and the audit.
+
 Approach this as the design lead at a studio known for giving every client a
 distinct visual identity. This client has already rejected proposals that
 felt cliché or templated: make deliberate choices about palette, typography

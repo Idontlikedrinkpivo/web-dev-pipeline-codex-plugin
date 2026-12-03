@@ -28,6 +28,7 @@ sources:
   старом реестре строка «Ширины» — одни ширины, высота любая
 - **Доступность:** WCAG 2.2 AA
 - **Визуальное направление:** «<имя>» — primary <hex>, <шрифты>, плотность <компактная | обычная>, тема <светлая | светлая и тёмная>; токены — страница `🎨 Tokens`; выбрано YYYY-MM-DD; отклонены: «<имя>», … | по библиотеке <имя> | по кадрам файла | по макетам дизайнера | отказ — нейтральная палитра, YYYY-MM-DD
+- **Система в Figma:** <дата> · <две коллекции или библиотека> · Tokens <nodeId> · ошибок <N>, замечаний <N> · <ссылка на результат и решения по контрасту>
 - **Слои по действиям:** да | нет        ← только при «Кадры рисует: дизайнер»
 - **Прежние кадры:** страница «<имя>» — <кто рисовал>; не используются        ← только после «нарисовать заново»
 
@@ -48,6 +49,10 @@ sources:
 ```
 
 Cell rules:
+
+- **Система в Figma** records an actual audit of the named file/pages. Include exposed component properties,
+  completed states and text/effect styles in a short handoff. Link the before/after comparison in system mode.
+  An owner decline is `не приводилась — отказ <дата>`. A missing audit leaves the migration pending.
 
 - **Визуальное направление** — written by the visual-direction step
   (`references/visual-direction.md`); a restyle adds `прежнее: «<имя>»`.
@@ -102,6 +107,7 @@ sources:
 - **Размеры:** 1440×900, 375×812
 - **Доступность:** WCAG 2.2 AA
 - **Визуальное направление:** «Хвойный тихий» — primary #1F6F5C, Onest, плотность компактная, тема светлая; токены — страница `🎨 Tokens`; выбрано 2026-10-04; отклонены: «Тёплый графит»
+- **Система в Figma:** 2026-10-04 · Primitives и Semantic · Tokens 8:2 · ошибок 0, замечаний 0
 
 ## Экраны
 

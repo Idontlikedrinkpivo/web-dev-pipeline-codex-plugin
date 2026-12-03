@@ -49,6 +49,10 @@
 - The note on CSS selector specificity → `frontend`, where screen code is
   written.
 
+## Codex Figma implementation
+
+The local figma-system.md reference defines the file structure and handoff verified by ui-design.
+
 ## Updating from the original
 
 Diff the new `skills/frontend-design/SKILL.md` against commit `683bc88`,

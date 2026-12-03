@@ -1,0 +1,487 @@
+{
+  "provenance": {
+    "source": "c0bff057",
+    "sample": "designer",
+    "fileKey": "SXBAIVen5WNkIfKKcRgAUZ",
+    "contrastMeasured": false
+  },
+  "pages": {
+    "screens": [
+      "✅ Экраны · v2"
+    ],
+    "components": "🧩 Компоненты",
+    "tokens": "🎨 Tokens"
+  },
+  "variables": {
+    "collections": [
+      "Primitives",
+      "Semantic"
+    ],
+    "roles": [
+      "background",
+      "foreground",
+      "card",
+      "card-foreground",
+      "popover",
+      "popover-foreground",
+      "muted",
+      "muted-foreground",
+      "primary",
+      "primary-hover",
+      "primary-active",
+      "primary-foreground",
+      "secondary",
+      "secondary-hover",
+      "secondary-active",
+      "secondary-foreground",
+      "accent",
+      "accent-hover",
+      "accent-foreground",
+      "destructive",
+      "destructive-hover",
+      "destructive-active",
+      "destructive-foreground",
+      "destructive-muted",
+      "destructive-muted-hover",
+      "success",
+      "success-muted",
+      "warning",
+      "warning-muted",
+      "info",
+      "info-muted",
+      "border",
+      "border-strong",
+      "input",
+      "ring",
+      "overlay",
+      "shadow-sm",
+      "shadow-md",
+      "shadow-lg",
+      "chart-1",
+      "chart-2",
+      "chart-3",
+      "chart-4",
+      "chart-5",
+      "editor/canvas-bg",
+      "editor/canvas-grid",
+      "editor/shape-stroke",
+      "editor/shape-fill",
+      "editor/shape-fill-muted",
+      "editor/lane-header",
+      "editor/selection",
+      "editor/overlap-warning",
+      "editor/notation-warning",
+      "editor/flow",
+      "editor/code-keyword",
+      "editor/code-name",
+      "editor/code-string",
+      "editor/code-punct",
+      "editor/mark-error",
+      "editor/mark-warning",
+      "editor/ghost",
+      "editor/handle",
+      "editor/pool-header"
+    ],
+    "floats": [
+      "space/0",
+      "space/2",
+      "space/4",
+      "space/8",
+      "space/12",
+      "space/16",
+      "space/20",
+      "space/24",
+      "space/32",
+      "space/40",
+      "space/48",
+      "space/64",
+      "radius/none",
+      "radius/xs",
+      "radius/sm",
+      "radius/md",
+      "radius/lg",
+      "radius/xl",
+      "radius/full"
+    ],
+    "rawSemantic": 0,
+    "visiblePrimitives": 0
+  },
+  "styles": {
+    "text": [
+      "Header",
+      "LG/Large text",
+      "LG/Large text 2",
+      "Body/Body",
+      "Body/Body 2",
+      "Description/Description",
+      "Description/Description 2",
+      "Caption",
+      "text-xs/Regular",
+      "text-xs/Medium",
+      "text-sm/Regular",
+      "text-sm/Medium",
+      "text-sm/SemiBold",
+      "text-base/Regular",
+      "text-base/Medium",
+      "text-base/SemiBold",
+      "text-lg/Regular",
+      "text-lg/SemiBold",
+      "text-xl/SemiBold",
+      "text-2xl/SemiBold",
+      "text-3xl/SemiBold"
+    ],
+    "effects": [
+      "shadow/sm",
+      "shadow/md",
+      "shadow/lg",
+      "focus/ring"
+    ]
+  },
+  "sets": [
+    {
+      "name": "Button",
+      "axes": {
+        "variant": [
+          "default",
+          "secondary",
+          "outline",
+          "ghost",
+          "destructive",
+          "destructive-outline",
+          "link"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "lg",
+          "icon"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "pressed",
+          "focus",
+          "disabled",
+          "loading"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Input",
+      "axes": {
+        "size": [
+          "md",
+          "lg"
+        ],
+        "trailing": [
+          "false",
+          "true"
+        ],
+        "content": [
+          "value",
+          "placeholder"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "focus",
+          "error",
+          "disabled",
+          "readonly"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Textarea",
+      "axes": {
+        "state": [
+          "default",
+          "hover",
+          "focus",
+          "error",
+          "disabled",
+          "readonly"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Select",
+      "axes": {
+        "size": [
+          "md",
+          "lg"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "focus",
+          "open",
+          "error",
+          "disabled"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Checkbox",
+      "axes": {
+        "size": [
+          "md",
+          "lg"
+        ],
+        "checked": [
+          "false",
+          "true",
+          "indeterminate"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "focus",
+          "disabled",
+          "pressed"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Field",
+      "axes": {
+        "size": [
+          "md",
+          "lg"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Badge",
+      "axes": {
+        "tone": [
+          "neutral",
+          "primary",
+          "success",
+          "warning",
+          "destructive",
+          "info"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Toast",
+      "axes": {
+        "tone": [
+          "success",
+          "error",
+          "info",
+          "warning"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Skeleton",
+      "axes": {
+        "shape": [
+          "line",
+          "block",
+          "circle"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Table row",
+      "axes": {
+        "layout": [
+          "desktop",
+          "phone"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "focus",
+          "selected",
+          "disabled",
+          "pressed"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Menu item",
+      "axes": {
+        "tone": [
+          "default",
+          "destructive"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "focus",
+          "disabled",
+          "pressed"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Dialog",
+      "axes": {
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "tone": [
+          "default",
+          "destructive"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "BPMN task shape",
+      "axes": {
+        "kind": [
+          "task",
+          "user",
+          "service",
+          "send",
+          "receive",
+          "manual"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "selected",
+          "ghost",
+          "overlap"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "BPMN subprocess shape",
+      "axes": {
+        "kind": [
+          "collapsed",
+          "expanded",
+          "linked",
+          "linked-unlinked"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "selected"
+        ]
+      },
+      "described": true
+    },
+    {
+      "name": "Change item",
+      "axes": {
+        "kind": [
+          "added",
+          "changed",
+          "removed"
+        ],
+        "state": [
+          "default",
+          "hover",
+          "focus"
+        ]
+      },
+      "described": true
+    }
+  ],
+  "screenFrames": 287,
+  "screen": {
+    "issues": {
+      "unboundSpace": 1101,
+      "hidden": 83,
+      "unstyledText": 587,
+      "unboundRadius": 109,
+      "unstyledCanvasText": 826
+    },
+    "examples": {
+      "unboundSpace": [
+        "тело › навигация: проекты пространства › проекты › загрузка: проект",
+        "содержимое › карточка: аккаунт › данные › строка: email"
+      ],
+      "hidden": [
+        "основное › заголовок страницы › действия страницы › действие: создать диаграмму"
+      ],
+      "unstyledText": [
+        "S-8 · Редактор диаграммы › тело › заголовок редактора › заголовок: название диаграммы",
+        "S-8 · Загрузка › тело › заголовок редактора › заголовок: название диаграммы"
+      ],
+      "unboundRadius": [
+        "S-8 · Редактор диаграммы › тело › рабочая область › палитра элементов"
+      ],
+      "unstyledCanvasText": [
+        "центр › холст › фигуры › данные: подпись «Договор получен»"
+      ]
+    },
+    "affected": {
+      "unstyledText": [
+        "S-8",
+        "S-9"
+      ]
+    }
+  },
+  "componentNotes": [
+    {
+      "name": "Dialog/Content placeholder",
+      "issues": {
+        "unboundRadius": 1,
+        "unstyledText": 1
+      }
+    },
+    {
+      "name": "BPMN task shape",
+      "issues": {
+        "unboundSpace": 30,
+        "unboundRadius": 30,
+        "unstyledText": 30
+      }
+    },
+    {
+      "name": "BPMN event shape",
+      "issues": {
+        "nonAL": 36
+      }
+    },
+    {
+      "name": "Chat composer",
+      "issues": {
+        "unboundSpace": 10,
+        "unboundRadius": 5,
+        "unstyledText": 10
+      }
+    },
+    {
+      "name": "Dialog content/Справка по DSL · Синтаксис",
+      "issues": {
+        "unboundSpace": 7,
+        "unstyledText": 19,
+        "unboundRadius": 1
+      }
+    },
+    {
+      "name": "Data cell",
+      "issues": {
+        "unboundSpace": 6
+      }
+    }
+  ],
+  "diagnostics": {
+    "errors": {},
+    "notes": {}
+  },
+  "contrast": []
+}

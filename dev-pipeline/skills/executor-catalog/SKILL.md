@@ -54,7 +54,7 @@ table, holds the model and effort.
 | **Mid** | code | `impl-medium` | `work` | closing the local decisions a Mid unit leaves open, then proving them |
 | **High** | code | `impl-hard` | `work` | designing the missing part inside given boundaries: auth, money, transaction and idempotency shape, cross-cutting contracts |
 | **Escalation** | code | `impl-critical` | `work` (escalation only) | the tier above High, for a unit that came back `BLOCKED` or `HARDER_THAN_EXPECTED`; it repeats while each round makes progress (`pipeline` → `references/convergence.md`). Same model as `impl-hard`: a new dispatch with the previous report, not a stronger model. Not a retry of `impl-ui` |
-| **UI** | code | `impl-ui` | `work` | frontend that implements a screen spec citing a Figma `nodeId`: the screen and its states, or a component whose shape comes from that frame; or the theme unit that carries the `🎨 Tokens` variables into the theme file after a `ui-design` restyle. Any grade. A retry stays on this row. UI units never run in parallel (`work`). Not a Figma drawing (`figma-sonnet`, `figma-opus`) |
+| **UI** | code | `impl-ui` | `work` | frontend that implements a screen spec citing a Figma `nodeId`: the screen and its states, or a component whose shape comes from that frame; or the theme unit that carries the `🎨 Tokens` variables into the theme file after a `ui-design` restyle or system migration. Any grade. A retry stays on this row. UI units never run in parallel (`work`). Not a Figma drawing (`figma-sonnet`, `figma-opus`) |
 | **Mid** | review | `review-medium` | `code-review-unit` | a Mid unit's diff against its unit spec; also the batched pass over accumulated Low units |
 | **High** | review | `review-hard` | `code-review-unit` | adversarial review of a High unit — deliberately not the implementer's alias |
 | **Run** | review | `review-full-plan` | `code-review-full` | once per run: cross-unit drift, aggregate invariant/AC coverage, критерии готовности, over the whole branch diff |
@@ -359,6 +359,7 @@ fixes is revised by `plan-lite`.
 | Style tiles for choosing the visual direction (`MODE direction`) | `figma-opus` |
 | Elements only, on frames that already exist | `figma-sonnet` |
 | The existing frames take a chosen visual direction; structure, texts and ids stay (`MODE restyle`) | `figma-sonnet` |
+| Converting a local design to the component system in place (`MODE system`) | `figma-sonnet` |
 | Renaming a designer's layers by action and adding annotation frames (`MODE rename`, nothing visible changes) | `figma-sonnet` |
 
 Packet: `references/figma-packet.md`.

@@ -28,8 +28,8 @@ change is `редизайн` and goes through `SKILL.md` → Drawing (mode draw)
    items, round after round while each round fixes at least one; what no
    round can fix is a row in `open-questions.md`.
 
-The register's ids and statuses do not change; `updated:` moves on. When
-the frontend is already built (the repository holds the screens' code),
+Preserve the register IDs and advance `updated:` after verification. Run the system audit on the
+redrawn or restyled pages and update «Система в Figma». When frontend code exists,
 the next stage is `plan`: its theme unit carries the `🎨 Tokens` variables
 into the project's theme file. The screen specs stay valid, because only
 the look changed.

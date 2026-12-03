@@ -256,7 +256,7 @@ Read that verdict and offer only the stages it named:
 | domain model | scenarios that cite the changed rules |
 | scenarios of an area | `plan` |
 | architecture foundation | `repo-scaffold` when the tree or the stack moved, the scenarios that use a changed port, `plan` |
-| mockups (frames) | screen specs of the changed screens; after a restyle none — `plan`, for the theme unit |
+| mockups (frames) | screen specs of the changed screens; after a restyle or a system migration of an implemented frontend, offer `plan` for the theme unit |
 | screen spec | `ui-test-cases` (write), `plan` |
 
 The architecture foundation is not named by a feature unless the feature

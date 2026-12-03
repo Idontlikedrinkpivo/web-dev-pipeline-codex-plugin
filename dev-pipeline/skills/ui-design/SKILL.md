@@ -2,7 +2,7 @@
 name: ui-design
 description: >-
   Figma design stage: visual direction, mockups from the SRS, restyles. Use for «нарисуй макеты», «подбери стиль»,
-  «перерисуй стильнее». A screen not in the SRS: brainstorm first. Not screen-spec or frontend.
+  «перерисуй стильнее», «приведи макеты к системе». A screen not in the SRS: brainstorm first. Not screen-spec or frontend.
 ---
 
 > **Codex runtime.** Before using this skill, read `../executor-catalog/references/codex-runtime.md`. It defines tool mappings, named-agent dispatch and stage-chat orchestration; use it for inherited Claude Code terms below.
@@ -41,6 +41,13 @@ SRS, landed and committed before the frame is redrawn (`pipeline` →
 
 Write the register and every user-facing message in Russian. Do not
 translate ids (`S-`, `M-`, `UC-`, `Alt-`, `Exc-`, `AC-`, `A-`, `BR-`).
+
+## Existing screens and system mode
+
+For «приведи макеты к системе» or an accepted figma-system upgrade, use `references/system-mode.md`.
+Start with the register's author, live node IDs and the before audit. Use this entry point for structural
+conversion with the existing look. Read `../frontend-design/references/figma-system.md` for the file contract.
+A designer's own file requires a direct request; a linked library stays under its publisher's control.
 
 ## Scope
 
@@ -113,7 +120,7 @@ A later run (an SRS increment, a redesign request, «дорисуй состоя
 touches only what changed.
 
 **Progress file.** Before the first Figma dispatch of a run (tiles,
-drawing, restyle, redraw, renaming) create
+drawing, restyle, redraw, system, renaming) create
 `documentation/plans/<version>/progress-design.md` per `pipeline` →
 `references/progress-files.md`, every tile and screen `⏳ ждёт`, and pass
 it to the builder as `PROGRESS FILE`. The builder marks each screen
@@ -286,6 +293,7 @@ FRAMES`, and each in-scope screen gets its mark against them:
 | `правка` | the frame exists; this run adds or changes a flow, an action, a state, a field or a role on it |
 | `редизайн` | the screen's structure changes, or the user called it a redesign. A new action on the old structure is `правка` |
 | `без изменений` | the frame exists and nothing in this run touches it |
+| `приведение к системе` | System mode: rebind existing frames in place, preserving their look and IDs |
 | `перекраска` | Restyle: the frame takes the chosen direction; nothing else on it changes |
 
 A screen whose frame exists is never `новый экран`, whatever an earlier
@@ -314,13 +322,26 @@ information; the dispatch does not wait.
 | Every touched screen is `правка` | `figma-sonnet`, `MODE edit` |
 | Style tiles of the visual direction | `figma-opus`, `MODE direction` |
 | The existing frames take a new direction; nothing else changes | `figma-sonnet`, `MODE restyle` |
+| The owner wants the existing screens brought to the system | `figma-sonnet`, `MODE system` |
 | Every in-scope screen is `без изменений` and the completeness check passes | nobody |
 
 One subagent for the whole set; do not parallelize edits to one file.
 Dispatch the row's agent (`figma-opus` or
 `figma-sonnet`) per `executor-catalog` → Dispatch contract.
 
-**Verification.** The report is the builder's claim. Before writing any id,
+**Verification.** After every draw, edit, redraw, restyle or system pass, run the system audit. Use
+`python3 <ui-design>/scripts/figma_audit.py js --file-key <fileKey>` and pass its stdout as code to the connected Figma
+`use_figma` tool with the target file key. For a specific version/page use `--screens <pageId,...>`,
+`--components <pageId>` and `--tokens <pageId>`. Save the returned JSON in the common Git directory's
+pipeline-work area, with file key and page IDs in the filename. Keep before and after results separately.
+For evidence split at the tool's response limit, collect every numbered part with the same options and
+`js --part <N>`; save each response separately. Pass all part files to check together.
+Run `python3 <ui-design>/scripts/figma_audit.py check <snapshot.json>` (add `--library` for a linked library).
+Return errors and example layers to the same executor; repeat on the same pages after the fix. A tool error
+or unreadable JSON leaves the run open. Record the verified result in «Система в Figma» per frames-register.md.
+Offer system mode for older out-of-scope defects before changing those frames.
+
+The report is the builder's claim. Before writing any id,
 call `get_metadata` on each returned `nodeId`. An id that does not resolve,
 or whose frame name does not start with its `S-` id (or `Общее ·` for an
 app-wide state), is not written; that screen is not done. Then rerun the
@@ -419,6 +440,8 @@ row named in Closing.
 9. The screenshots show realistic content in Russian — no «Lorem ipsum»,
    «Название 1» or empty tables standing in for data.
 
+10. The current file and target pages have a checked audit. Resolve errors before marking a drawing complete; record notes, contrast decisions and the Tokens page ID in the register.
+
 ## Gate and next stage
 
 The frames are not a document, so this stage has no `grill-me` or
@@ -437,6 +460,7 @@ When frames were drawn, list the Figma sections whose name now ends in
 Mode — the pipeline cannot set that status itself. One line, not a
 question; the stage does not wait for it.
 
+After system mode, report both audit counts and the screenshot comparison. When frontend code exists, offer plan with a theme unit.
 After a restyle, name the direction and the screens restyled; after a
 redraw, the new page and the screens drawn on it.
 
